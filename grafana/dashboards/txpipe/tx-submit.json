@@ -225,7 +225,7 @@
           "instant": true,
           "range": false,
           "legendFormat": "submitapi",
-          "expr": "sum(increase(port_proxy_tx_submit_total{flavor=\"submitapi\", network=\"cardano-$network\", outcome=\"upstream_error\"}[$__range])) / sum(increase(port_proxy_tx_submit_total{flavor=\"submitapi\", network=\"cardano-$network\", outcome=~\"accepted|rejected|upstream_error\"}[$__range]))"
+          "expr": "(sum(increase(port_proxy_tx_submit_total{flavor=\"submitapi\", network=\"cardano-$network\", outcome=\"upstream_error\"}[$__range])) or vector(0)) / (sum(increase(port_proxy_tx_submit_total{flavor=\"submitapi\", network=\"cardano-$network\", outcome=~\"accepted|rejected|upstream_error\"}[$__range])) > 0)"
         }
       ],
       "fieldConfig": {
@@ -293,7 +293,7 @@
           "instant": true,
           "range": false,
           "legendFormat": "blockfrost",
-          "expr": "sum(increase(port_proxy_tx_submit_total{flavor=\"blockfrost\", network=\"cardano-$network\", outcome=\"upstream_error\"}[$__range])) / sum(increase(port_proxy_tx_submit_total{flavor=\"blockfrost\", network=\"cardano-$network\", outcome=~\"accepted|rejected|upstream_error\"}[$__range]))"
+          "expr": "(sum(increase(port_proxy_tx_submit_total{flavor=\"blockfrost\", network=\"cardano-$network\", outcome=\"upstream_error\"}[$__range])) or vector(0)) / (sum(increase(port_proxy_tx_submit_total{flavor=\"blockfrost\", network=\"cardano-$network\", outcome=~\"accepted|rejected|upstream_error\"}[$__range])) > 0)"
         }
       ],
       "fieldConfig": {
@@ -361,7 +361,7 @@
           "instant": true,
           "range": false,
           "legendFormat": "ogmios",
-          "expr": "sum(increase(port_proxy_tx_submit_total{flavor=\"ogmios\", network=\"cardano-$network\", outcome=\"upstream_error\"}[$__range])) / sum(increase(port_proxy_tx_submit_total{flavor=\"ogmios\", network=\"cardano-$network\", outcome=~\"accepted|rejected|upstream_error\"}[$__range]))"
+          "expr": "(sum(increase(port_proxy_tx_submit_total{flavor=\"ogmios\", network=\"cardano-$network\", outcome=\"upstream_error\"}[$__range])) or vector(0)) / (sum(increase(port_proxy_tx_submit_total{flavor=\"ogmios\", network=\"cardano-$network\", outcome=~\"accepted|rejected|upstream_error\"}[$__range])) > 0)"
         }
       ],
       "fieldConfig": {
@@ -1247,7 +1247,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Blocks adopted per 15 minutes, per node",
+      "title": "Block height changes per 15 minutes, per node",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource_uid}"
@@ -1294,7 +1294,7 @@
           "sort": "desc"
         }
       },
-      "description": "How many times each node's block height moved in the last 15 minutes. Zero means the node is not advancing.",
+      "description": "How many scrapes in the last 15 minutes saw each node's block height move. Blocks adopted between two scrapes count once, so this reads below the block count. Zero means the node is not advancing.",
       "gridPos": {
         "h": 8,
         "w": 12,
