@@ -119,10 +119,10 @@
                             }
                         }
                     ],
-                    "noDataState": "OK",
+                    "noDataState": "Alerting",
                     "execErrState": "KeepLast",
                     "annotations": {
-                        "description": "A Dolos-backed Kupo instance is connected to its Dolos backend but its most recent checkpoint (kupo_most_recent_checkpoint) has not advanced for at least 15 minutes, meaning it is serving a stale index to clients. This usually indicates a wedged chain-sync session between Kupo and Dolos that a pod restart will clear.",
+                        "description": "A Dolos-backed Kupo instance is connected to its Dolos backend but its most recent checkpoint (kupo_most_recent_checkpoint) has not advanced for at least 15 minutes, meaning it is serving a stale index to clients. This usually indicates a wedged chain-sync session between Kupo and Dolos that a pod restart will clear. It also fires when the series is missing, so the rule cannot pass silently if the exporter stops serving it.",
                         "summary": "{{ range $k, $v := $values -}}\n{{ if (match \"C[0-9]+\" $k) -}}\nPod: {{ $v.Labels.pod }} checkpoint is not advancing\n{{ end }}\n{{ end }}"
                     },
                     "labels": {},

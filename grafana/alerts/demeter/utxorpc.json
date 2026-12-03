@@ -119,10 +119,10 @@
                             }
                         }
                     ],
-                    "noDataState": "OK",
+                    "noDataState": "Alerting",
                     "execErrState": "KeepLast",
                     "annotations": {
-                        "description": "The Dolos instance backing UTxO RPC is up but its chain tip (dolos_slot) has not advanced for at least 15 minutes, meaning UTxO RPC is serving stale chain data to clients. This usually indicates a wedged chain-sync session that a pod restart will clear.",
+                        "description": "The Dolos instance backing UTxO RPC is up but its chain tip (dolos_slot) has not advanced for at least 15 minutes, meaning UTxO RPC is serving stale chain data to clients. This usually indicates a wedged chain-sync session that a pod restart will clear. It also fires when the series is missing, so the rule cannot pass silently if the exporter stops serving it.",
                         "summary": "{{ range $k, $v := $values -}}\n{{ if (match \"C[0-9]+\" $k) -}}\nPod: {{ $v.Labels.pod }} Dolos slot is not advancing\n{{ end }}\n{{ end }}"
                     },
                     "labels": {},
