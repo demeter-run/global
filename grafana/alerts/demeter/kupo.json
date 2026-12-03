@@ -370,7 +370,7 @@
                     "execErrState": "KeepLast",
                     "for": "2m",
                     "annotations": {
-                        "description": "Kupo has lost its connection to the Dolos backend node. It also fires when the series is missing, so the rule cannot pass silently if the exporter stops serving it.",
+                        "description": "Kupo has lost its connection to the Dolos backend node. It also fires when the query returns no series at all, so the rule cannot pass silently if every exporter stops serving it; a series that vanishes while others still report is not caught.",
                         "summary": "{{ range $k, $v := $values -}}\n{{ if (match \"C[0-9]+\" $k) -}}\nPod: {{ $v.Labels.pod }} is disconnected from Dolos.\n{{ end }}\n{{ end }}"
                     },
                     "isPaused": false,
@@ -575,7 +575,7 @@
                     "noDataState": "Alerting",
                     "execErrState": "KeepLast",
                     "annotations": {
-                        "description": "A Kupo instance is connected to its node backend but its most recent checkpoint (kupo_most_recent_checkpoint) has not advanced for at least 15 minutes, meaning it is serving a stale index to clients. This usually indicates a wedged chain-sync session that a pod restart will clear. It also fires when the series is missing, so the rule cannot pass silently if the exporter stops serving it.",
+                        "description": "A Kupo instance is connected to its node backend but its most recent checkpoint (kupo_most_recent_checkpoint) has not advanced for at least 15 minutes, meaning it is serving a stale index to clients. This usually indicates a wedged chain-sync session that a pod restart will clear. It also fires when the query returns no series at all, so the rule cannot pass silently if every exporter stops serving it; a series that vanishes while others still report is not caught.",
                         "summary": "{{ range $k, $v := $values -}}\n{{ if (match \"C[0-9]+\" $k) -}}\nPod: {{ $v.Labels.pod }} checkpoint is not advancing\n{{ end }}\n{{ end }}"
                     },
                     "labels": {},
