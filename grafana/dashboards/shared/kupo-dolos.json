@@ -240,6 +240,17 @@
           "legendFormat": "{{pod}}",
           "range": true,
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "editorMode": "code",
+          "expr": "max by (instance) (dolos_sync_tip_slot and on (job, instance) target_info{dolos_network=\"$network\"})",
+          "legendFormat": "{{instance}} (v2)",
+          "range": true,
+          "refId": "B"
         }
       ],
       "title": "Dolos Chain Tip (Slot)",
@@ -510,6 +521,17 @@
           "legendFormat": "dolos tip \u2014 {{pod}}",
           "range": true,
           "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "editorMode": "code",
+          "expr": "max by (instance) (dolos_sync_tip_slot and on (job, instance) target_info{dolos_network=\"$network\"})",
+          "legendFormat": "dolos v2 tip \u2014 {{instance}}",
+          "range": true,
+          "refId": "C"
         }
       ],
       "title": "Kupo Indexed Slot vs Dolos Chain Tip",

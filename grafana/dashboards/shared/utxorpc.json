@@ -622,6 +622,17 @@
           "legendFormat": "{{pod}}",
           "range": true,
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "editorMode": "code",
+          "expr": "max by (instance) (changes(dolos_sync_tip_slot[15m]) and on (job, instance) target_info{dolos_network=~\"$network\"})",
+          "legendFormat": "{{instance}} (v2)",
+          "range": true,
+          "refId": "B"
         }
       ],
       "title": "Dolos Slot Advancement (changes / 15m)",

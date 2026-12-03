@@ -674,6 +674,17 @@
               "legendFormat": "{{pod}}.tip",
               "range": true,
               "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "$datasource"
+              },
+              "editorMode": "code",
+              "expr": "max by (instance) (dolos_sync_tip_slot and on (job, instance) target_info{dolos_network=\"$network\"})",
+              "legendFormat": "dolos v2 tip — {{instance}}",
+              "range": true,
+              "refId": "C"
             }
           ],
           "title": "Slot",
