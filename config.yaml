@@ -1,3 +1,46 @@
+demeter_providers:
+    - name: blinklabs-us
+      blockfrost_m1:
+        enabled: false
+        address: ENC[AES256_GCM,data:QTe1gb0kh6FTLCQ77ErPvC27zhq2AaBRIwb/xLlzdWoHi8sPmeU=,iv:goVeFA0JET27DZVWTFB81tR/8a8Z8BR4+eZwlSRYq10=,tag:riPhpH+X7H7hCWEGb3+5rg==,type:str]
+        port: 443
+        weight: 1
+      kupo_m1:
+        enabled: true
+        address: ENC[AES256_GCM,data:VHUz9uhF9Y1Rp3bvLriG0hzL6me93P5lX4JJPVfbj1I=,iv:yBBcCNlmyKhuPpusO5aWDqPDt9eMh8Z2WL1oWgGuUmM=,tag:9XgfSLB1ufPc/s6ZKN61GQ==,type:str]
+        port: 443
+      ogmios_m1:
+        enabled: true
+        address: ENC[AES256_GCM,data:a0ZokXBcKSWxLwc1zngGAykFcMKAkrrNrz2WoGtvMNnwnw==,iv:QqRW89TbVQtaawW0+yfXvaOb1VK9iB9fLv6dsWO/rss=,tag:4IwOeuD3yu610tjSmtezSQ==,type:str]
+        port: 443
+      tx_submit_api:
+        enabled: false
+        address: ENC[AES256_GCM,data:T1+uH9Ltrah9YlFg9HCYUPm5xJsj3PbvKfUpcdVvkJP3mgBgOw==,iv:L2vd8dZf7gtqAL8rhat+LLIz3XgglZdBUhmSeH4h5XQ=,tag:RBXWVkfSOu9yrHFS9drzQA==,type:str]
+      utxorpc:
+        enabled: true
+        address: ENC[AES256_GCM,data:+NEsX9VLAcUvlGHe9HcqIkTApG3DM0SrSKBqfsApdBkTtjw=,iv:CJNWBcqc6d92W7kJCRaMxAlccfMXRdO367PGbvYKCWw=,tag:yVCvA1FQrDyTFOz2IGSoIA==,type:str]
+        port: 443
+    - name: txpipe-m2
+      blockfrost_m1:
+        enabled: true
+        address: ENC[AES256_GCM,data:VjCclL1lNnXaQgBXaPKFcUyZeVQqOhJl+ZcL,iv:aFXv33+zfI/7QHUfhoa/QaOPNbaksq2lZ8RDeDzZ04A=,tag:tlM1O9afvzdIqtPp2eqaDw==,type:str]
+        port: 443
+        weight: 1
+      kupo_m1:
+        enabled: true
+        address: ENC[AES256_GCM,data:2AHzm5gkH+0L7rBrZJWEG0+xWryHOTs2wqMi,iv:kUZRQIZf3RcVvNDaonGMV1mQo3UjwVE9VsZNehGnf/g=,tag:K6pspa7/EjG92HX5gES/hA==,type:str]
+        port: 443
+      ogmios_m1:
+        enabled: true
+        address: ENC[AES256_GCM,data:dWA4GzD6wLixFcSKxU+DHo8K8v2zPmv1rQ==,iv:EqXqP5HXPXqsrgSzVJNWTI1Zmfiwhm6zvr8Jv1N+Yyk=,tag:FkjzZrS/aD/5K54rMBs5Tg==,type:str]
+        port: 443
+      tx_submit_api:
+        enabled: false
+        address: ENC[AES256_GCM,data:yUFp9CBCF4F2Q4/IWmol5DT+aa5oj51G,iv:xTUDdlhMS6R14zUeqchK0HWyFzbULxEAXmKxwlb5nh0=,tag:aWK1RV/XM2QWBvIDUY1gJA==,type:str]
+      utxorpc:
+        enabled: false
+        address: ENC[AES256_GCM,data:neV88Fr2kG3q+IDgz6vm0u40C+X4kraCvqI7,iv:m/fb3xwIB7irkqOvrJjX+lAtzLuHg2xsB4mRjoBJo3Q=,tag:B2RYDF3EMagkPw0xziOqCQ==,type:str]
+        port: 443
 grafana:
     cloud:
         url: https://dmtrglobal.grafana.net
@@ -88,7 +131,7 @@ sops:
             UkJmSzN5TElJaHlGTU5BUWJmMDhIa2sKOYr4ZjQfOAngysJNBnhbY7tolAvVQkTt
             Qg2K4CsC5ni3cadqUDJgalpGjgE4t5G30LddsYnSyMF7kXf552ndxw==
             -----END AGE ENCRYPTED FILE-----
-    lastmodified: "2026-08-25T17:18:06Z"
-    mac: ENC[AES256_GCM,data:i2tI3aLiQS3/gnVqTHt5hzUHrabQK+CHwmID1Po8/6MPbl7gYEdKYc+rOwvD9/AL74A8GdWAjsAsLM+GUPl3M6Ybx+DcYl5Lfvz689dn5y8HB6QyrTzBtdwwsoM/tgNsW8jqFitG6GlKz1M2SaTbrB9VYK22ABmOVFP12m6WMiw=,iv:X8DxUcXQjQuTtaY510ru9MYcD4fdJZHBg5wd+YB9Dgg=,tag:TShSDQBBWbxK/D9YmEjmBQ==,type:str]
-    encrypted_regex: ^(auth|sm_access_token|api_key|discord_webhook_url)$
+    lastmodified: "2026-12-04T19:04:22Z"
+    mac: ENC[AES256_GCM,data:28r0cLWcK7VwH5rQrVG7EppHv0OAJ+FMFbhLeMhmXoMij9nCjAhc2hIaY4hAoGBL/6mfhUB1qc1DzRYvGye78bQ1qdSx5L9hAzPY6ppzrwmi4p2tzOdes2BHrbyCV1aWxdLlcAIr640Cwrx6zrBq+rH4sCARPKNW2ETmxlXW4V8=,iv:mWQoRel3RuI87F3x1LcwcpNHrSdEuPhghELcI9JxJso=,tag:cmaEQckRrERFUGI877ugDQ==,type:str]
+    encrypted_regex: ^(auth|sm_access_token|api_key|discord_webhook_url|address)$
     version: 3.12.1

@@ -18,8 +18,9 @@ variables for terraform.
 
 ## Routing
 
-Each API has one Cloudflare load balancer pool, built from
-`local.demeter_providers` in `cloudflare.tf`. A provider joins an API's pool
+Each API has one Cloudflare load balancer pool, built from the
+`demeter_providers` list in the SOPS-managed `config.yaml`. Provider addresses
+are encrypted; provider names remain readable. A provider joins an API's pool
 when that API's entry has `enabled = true`.
 
 An entry may also set `weight`, a value from 0 to 1 that is its relative share
