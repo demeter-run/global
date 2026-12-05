@@ -89,6 +89,11 @@ resource "cloudflare_zone" "this" {
   name = each.key
 }
 
+resource "cloudflare_argo_smart_routing" "this" {
+  zone_id = cloudflare_zone.this[var.cloudflare_zone_name].id
+  value   = "on"
+}
+
 resource "cloudflare_certificate_pack" "this" {
   zone_id               = cloudflare_zone.this[var.cloudflare_zone_name].id
   certificate_authority = "google"
