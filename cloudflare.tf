@@ -18,7 +18,7 @@ locals {
 
 locals {
   # Each API entry may set `weight` (0-1), its relative share of that API's
-  # traffic in the pool; entries without one default to 1, so equal weights.
+  # traffic across provider pools; entries without one default to 1.
   demeter_providers = [
     {
       name = "blinklabs-us"
@@ -166,27 +166,34 @@ resource "cloudflare_load_balancer_monitor" "kupo_m1_monitor" {
 }
 
 resource "cloudflare_load_balancer_pool" "kupo_m1" {
-  name       = "Kupo"
+  for_each = { for p in local.demeter_providers : p.name => p.kupo_m1 if p.kupo_m1.enabled }
+
+  name       = "Kupo-${each.key}"
   account_id = var.cloudflare_account_id
   monitor    = cloudflare_load_balancer_monitor.kupo_m1_monitor.id
 
-  origins = [
-    for p in local.demeter_providers : {
-      name    = p.name
-      address = p.kupo_m1.address != "" ? p.kupo_m1.address : "${p.name}.${var.cloudflare_zone_name}"
-      port    = p.kupo_m1.port != 0 ? p.kupo_m1.port : null
-      weight  = try(p.kupo_m1.weight, 1)
-    } if p.kupo_m1.enabled
-  ]
+  origins = [{
+    name    = each.key
+    address = each.value.address != "" ? each.value.address : "${each.key}.${var.cloudflare_zone_name}"
+    port    = each.value.port != 0 ? each.value.port : null
+    weight  = 1
+  }]
 }
 
 resource "cloudflare_load_balancer" "kupo_m1_splat" {
   zone_id         = var.cloudflare_zone_id
   name            = "*.kupo-m1.${var.cloudflare_zone_name}"
-  default_pools   = [cloudflare_load_balancer_pool.kupo_m1.id]
-  fallback_pool   = cloudflare_load_balancer_pool.kupo_m1.id
+  default_pools   = [for p in local.demeter_providers : cloudflare_load_balancer_pool.kupo_m1[p.name].id if p.kupo_m1.enabled]
+  fallback_pool   = [for p in local.demeter_providers : cloudflare_load_balancer_pool.kupo_m1[p.name].id if p.kupo_m1.enabled][0]
   proxied         = true
-  steering_policy = "off"
+  steering_policy = "random"
+
+  random_steering = {
+    pool_weights = {
+      for p in local.demeter_providers : cloudflare_load_balancer_pool.kupo_m1[p.name].id => try(p.kupo_m1.weight, 1)
+      if p.kupo_m1.enabled
+    }
+  }
 }
 
 # Ogmios M1 (top-level splat)
@@ -209,55 +216,67 @@ resource "cloudflare_load_balancer_monitor" "ogmios_m1_monitor" {
 }
 
 resource "cloudflare_load_balancer_pool" "ogmios_m1" {
-  name       = "Ogmios"
+  for_each = { for p in local.demeter_providers : p.name => p.ogmios_m1 if p.ogmios_m1.enabled }
+
+  name       = "Ogmios-${each.key}"
   account_id = var.cloudflare_account_id
   monitor    = cloudflare_load_balancer_monitor.ogmios_m1_monitor.id
 
-  origins = [
-    for p in local.demeter_providers : {
-      name    = p.name
-      address = p.ogmios_m1.address != "" ? p.ogmios_m1.address : "${p.name}.${var.cloudflare_zone_name}"
-      port    = p.ogmios_m1.port != 0 ? p.ogmios_m1.port : null
-      weight  = try(p.ogmios_m1.weight, 1)
-    } if p.ogmios_m1.enabled
-  ]
+  origins = [{
+    name    = each.key
+    address = each.value.address != "" ? each.value.address : "${each.key}.${var.cloudflare_zone_name}"
+    port    = each.value.port != 0 ? each.value.port : null
+    weight  = 1
+  }]
 }
 
 resource "cloudflare_load_balancer" "ogmios_m1_splat" {
   zone_id         = var.cloudflare_zone_id
   name            = "*.ogmios-m1.${var.cloudflare_zone_name}"
-  default_pools   = [cloudflare_load_balancer_pool.ogmios_m1.id]
-  fallback_pool   = cloudflare_load_balancer_pool.ogmios_m1.id
+  default_pools   = [for p in local.demeter_providers : cloudflare_load_balancer_pool.ogmios_m1[p.name].id if p.ogmios_m1.enabled]
+  fallback_pool   = [for p in local.demeter_providers : cloudflare_load_balancer_pool.ogmios_m1[p.name].id if p.ogmios_m1.enabled][0]
   proxied         = true
-  steering_policy = "off"
+  steering_policy = "random"
+
+  random_steering = {
+    pool_weights = {
+      for p in local.demeter_providers : cloudflare_load_balancer_pool.ogmios_m1[p.name].id => try(p.ogmios_m1.weight, 1)
+      if p.ogmios_m1.enabled
+    }
+  }
 }
 
 # Tx-Submit-API
 resource "cloudflare_load_balancer_pool" "tx_submit_api_m1" {
-  count = anytrue([for p in local.demeter_providers : p.tx_submit_api.enabled]) ? 1 : 0
-  name  = "TxSubmitApiM1"
+  for_each = { for p in local.demeter_providers : p.name => p.tx_submit_api if p.tx_submit_api.enabled }
 
+  name       = "TxSubmitApiM1-${each.key}"
   account_id = var.cloudflare_account_id
-  # TODO: add monitor when tx-submit-api supports reliable health checks
-  # monitor    = cloudflare_load_balancer_monitor.tx_submit_api_m1_monitor.id
+  # Tx Submit has no reliable health monitor configured.
 
-  origins = [
-    for p in local.demeter_providers : {
-      name    = p.name
-      address = p.tx_submit_api.address != "" ? p.tx_submit_api.address : "${p.name}.${var.cloudflare_zone_name}"
-      weight  = try(p.tx_submit_api.weight, 1)
-    } if p.tx_submit_api.enabled
-  ]
+  origins = [{
+    name    = each.key
+    address = each.value.address != "" ? each.value.address : "${each.key}.${var.cloudflare_zone_name}"
+    weight  = 1
+  }]
 }
 
 resource "cloudflare_load_balancer" "tx_submit_api_m1" {
-  count           = anytrue([for p in local.demeter_providers : p.tx_submit_api.enabled]) ? 1 : 0
-  zone_id         = var.cloudflare_zone_id
-  name            = "*.submitapi-m1.${var.cloudflare_zone_name}"
-  default_pools   = [cloudflare_load_balancer_pool.tx_submit_api_m1[0].id]
-  fallback_pool   = cloudflare_load_balancer_pool.tx_submit_api_m1[0].id
+  count         = anytrue([for p in local.demeter_providers : p.tx_submit_api.enabled]) ? 1 : 0
+  zone_id       = var.cloudflare_zone_id
+  name          = "*.submitapi-m1.${var.cloudflare_zone_name}"
+  default_pools = [for p in local.demeter_providers : cloudflare_load_balancer_pool.tx_submit_api_m1[p.name].id if p.tx_submit_api.enabled]
+  # Defer fallback lookup until the optional load balancer has an instance.
+  fallback_pool   = [for p in local.demeter_providers : cloudflare_load_balancer_pool.tx_submit_api_m1[p.name].id if p.tx_submit_api.enabled][count.index]
   proxied         = true
-  steering_policy = "off"
+  steering_policy = "random"
+
+  random_steering = {
+    pool_weights = {
+      for p in local.demeter_providers : cloudflare_load_balancer_pool.tx_submit_api_m1[p.name].id => try(p.tx_submit_api.weight, 1)
+      if p.tx_submit_api.enabled
+    }
+  }
 }
 
 # Blockfrost
@@ -280,27 +299,34 @@ resource "cloudflare_load_balancer_monitor" "blockfrost_m1_monitor" {
 }
 
 resource "cloudflare_load_balancer_pool" "blockfrost_m1" {
-  name       = "Blockfrost"
+  for_each = { for p in local.demeter_providers : p.name => p.blockfrost_m1 if p.blockfrost_m1.enabled }
+
+  name       = "Blockfrost-${each.key}"
   account_id = var.cloudflare_account_id
   monitor    = cloudflare_load_balancer_monitor.blockfrost_m1_monitor.id
 
-  origins = [
-    for p in local.demeter_providers : {
-      name    = p.name
-      address = p.blockfrost_m1.address != "" ? p.blockfrost_m1.address : "${p.name}.${var.cloudflare_zone_name}"
-      port    = p.blockfrost_m1.port != 0 ? p.blockfrost_m1.port : null
-      weight  = try(p.blockfrost_m1.weight, 1)
-    } if p.blockfrost_m1.enabled
-  ]
+  origins = [{
+    name    = each.key
+    address = each.value.address != "" ? each.value.address : "${each.key}.${var.cloudflare_zone_name}"
+    port    = each.value.port != 0 ? each.value.port : null
+    weight  = 1
+  }]
 }
 
 resource "cloudflare_load_balancer" "blockfrost_m1_splat" {
   zone_id         = var.cloudflare_zone_id
   name            = "*.blockfrost-m1.${var.cloudflare_zone_name}"
-  default_pools   = [cloudflare_load_balancer_pool.blockfrost_m1.id]
-  fallback_pool   = cloudflare_load_balancer_pool.blockfrost_m1.id
+  default_pools   = [for p in local.demeter_providers : cloudflare_load_balancer_pool.blockfrost_m1[p.name].id if p.blockfrost_m1.enabled]
+  fallback_pool   = [for p in local.demeter_providers : cloudflare_load_balancer_pool.blockfrost_m1[p.name].id if p.blockfrost_m1.enabled][0]
   proxied         = true
-  steering_policy = "off"
+  steering_policy = "random"
+
+  random_steering = {
+    pool_weights = {
+      for p in local.demeter_providers : cloudflare_load_balancer_pool.blockfrost_m1[p.name].id => try(p.blockfrost_m1.weight, 1)
+      if p.blockfrost_m1.enabled
+    }
+  }
 }
 
 # UTxORPC
@@ -324,27 +350,55 @@ resource "cloudflare_load_balancer_monitor" "utxorpc_m1_monitor" {
 }
 
 resource "cloudflare_load_balancer_pool" "utxorpc_m1" {
-  count      = anytrue([for p in local.demeter_providers : p.utxorpc.enabled]) ? 1 : 0
-  name       = "Utxorpc"
+  for_each = { for p in local.demeter_providers : p.name => p.utxorpc if p.utxorpc.enabled }
+
+  name       = "Utxorpc-${each.key}"
   account_id = var.cloudflare_account_id
   monitor    = cloudflare_load_balancer_monitor.utxorpc_m1_monitor[0].id
 
-  origins = [
-    for p in local.demeter_providers : {
-      name    = p.name
-      address = p.utxorpc.address != "" ? p.utxorpc.address : "${p.name}.${var.cloudflare_zone_name}"
-      port    = p.utxorpc.port != 0 ? p.utxorpc.port : null
-      weight  = try(p.utxorpc.weight, 1)
-    } if p.utxorpc.enabled
-  ]
+  origins = [{
+    name    = each.key
+    address = each.value.address != "" ? each.value.address : "${each.key}.${var.cloudflare_zone_name}"
+    port    = each.value.port != 0 ? each.value.port : null
+    weight  = 1
+  }]
 }
 
 resource "cloudflare_load_balancer" "utxorpc_m1_splat" {
-  count           = anytrue([for p in local.demeter_providers : p.utxorpc.enabled]) ? 1 : 0
-  zone_id         = var.cloudflare_zone_id
-  name            = "*.utxorpc-m1.${var.cloudflare_zone_name}"
-  default_pools   = [cloudflare_load_balancer_pool.utxorpc_m1[0].id]
-  fallback_pool   = cloudflare_load_balancer_pool.utxorpc_m1[0].id
+  count         = anytrue([for p in local.demeter_providers : p.utxorpc.enabled]) ? 1 : 0
+  zone_id       = var.cloudflare_zone_id
+  name          = "*.utxorpc-m1.${var.cloudflare_zone_name}"
+  default_pools = [for p in local.demeter_providers : cloudflare_load_balancer_pool.utxorpc_m1[p.name].id if p.utxorpc.enabled]
+  # Defer fallback lookup until the optional load balancer has an instance.
+  fallback_pool   = [for p in local.demeter_providers : cloudflare_load_balancer_pool.utxorpc_m1[p.name].id if p.utxorpc.enabled][count.index]
   proxied         = true
-  steering_policy = "off"
+  steering_policy = "random"
+
+  random_steering = {
+    pool_weights = {
+      for p in local.demeter_providers : cloudflare_load_balancer_pool.utxorpc_m1[p.name].id => try(p.utxorpc.weight, 1)
+      if p.utxorpc.enabled
+    }
+  }
+}
+
+# Keep the existing pool ID on one of its current providers; new providers get new pools.
+moved {
+  from = cloudflare_load_balancer_pool.kupo_m1
+  to   = cloudflare_load_balancer_pool.kupo_m1["blinklabs-us"]
+}
+
+moved {
+  from = cloudflare_load_balancer_pool.ogmios_m1
+  to   = cloudflare_load_balancer_pool.ogmios_m1["blinklabs-us"]
+}
+
+moved {
+  from = cloudflare_load_balancer_pool.blockfrost_m1
+  to   = cloudflare_load_balancer_pool.blockfrost_m1["txpipe-m2"]
+}
+
+moved {
+  from = cloudflare_load_balancer_pool.utxorpc_m1[0]
+  to   = cloudflare_load_balancer_pool.utxorpc_m1["blinklabs-us"]
 }
